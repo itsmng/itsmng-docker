@@ -19,6 +19,11 @@ RUN apt update && apt dist-upgrade -y && \
         apt-get -y clean && \
         rm -r /var/lib/apt/lists/*
 
+# Fail the build if the installed version is not the requested one
+RUN grep -F "'ITSM_VERSION', '${VERSION}'" /var/www/itsm-ng/inc/define.php || \
+        { echo "ITSM-NG ${VERSION} expected, found:"; grep "'ITSM_VERSION'," /var/www/itsm-ng/inc/define.php; exit 1; }
+
+
 COPY files/itsm-ng.conf /etc/apache2/sites-enabled/
 COPY ./docker-entrypoint.sh /docker-entrypoint.sh
 COPY ./docker-entrypoint.d /docker-entrypoint.d
